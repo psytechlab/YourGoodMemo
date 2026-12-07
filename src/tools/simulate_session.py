@@ -11,6 +11,7 @@ import yaml
 from src.llm_client import LLMClient
 from src.conversation_manager import ConversationManager
 from src.reasoner import Narrator, Reasoner, DummyNarrator, DummyReasoner
+from src.container import Container
 
 load_dotenv()
 
@@ -118,15 +119,21 @@ def main():
         friend_manager = None
         user_manager = None
 
-    # Container
-    container = {
-        "id": args.dialogue_id,
-        "meta": {
-            "mode": args.mode,
-            "author": args.author_id
-        },
-        "utterances": []
-    }
+    # # Container
+    # container = {
+    #     "id": args.dialogue_id,
+    #     "meta": {
+    #         "mode": args.mode,
+    #         "author": args.author_id
+    #     },
+    #     "utterances": []
+    # }
+
+    container = Container(
+    dialogue_id=args.dialogue_id,
+    mode=args.mode,
+    author=args.author_id,
+)
 
     # Simulation state
     transcript = []
@@ -165,19 +172,28 @@ def main():
             transcript.append(log_entry)
             print(f"Turn {turn}/{args.turns} - author: {author_response}")
 
-            container["utterances"].append({
-                "role": "author",
-                "text": author_response,
-                "annotation": {
-                    "anchor_id": anchor_id,
-                    "directive": directive,
-                },
-                "meta": {
-                    "step": turn,
-                    "block_id": block_id,
-                    "side": author_side,
-                }
-            })
+            container.add_utterance(
+                role="author",
+                text=author_response,
+                anchor_id=anchor_id,
+                directive=directive,
+                step=turn,
+                block_id=block_id,
+                side=author_side,
+            )
+            # container["utterances"].append({
+            #     "role": "author",
+            #     "text": author_response,
+            #     "annotation": {
+            #         "anchor_id": anchor_id,
+            #         "directive": directive,
+            #     },
+            #     "meta": {
+            #         "step": turn,
+            #         "block_id": block_id,
+            #         "side": author_side,
+            #     }
+            # })
 
             previous_anchor_id = anchor_id
             continue
@@ -204,19 +220,28 @@ def main():
             transcript.append(log_entry)
             print(f"Turn {turn}/{args.turns} - friend: {friend_response}")
 
-            container["utterances"].append({
-                "role": "friend",
-                "text": friend_response,
-                "annotation": {
-                    "anchor_id": anchor_id,
-                    "directive": directive,
-                },
-                "meta": {
-                    "step": turn,
-                    "block_id": block_id,
-                    "side": friend_side,
-                }
-            })
+            container.add_utterance(
+                role="friend",
+                text=friend_response,
+                anchor_id=anchor_id,
+                directive=directive,
+                step=turn,
+                block_id=block_id,
+                side=friend_side,
+            )
+            # container["utterances"].append({
+            #     "role": "friend",
+            #     "text": friend_response,
+            #     "annotation": {
+            #         "anchor_id": anchor_id,
+            #         "directive": directive,
+            #     },
+            #     "meta": {
+            #         "step": turn,
+            #         "block_id": block_id,
+            #         "side": friend_side,
+            #     }
+            # })
 
             # Генерация ответа пользователя, передаём реплику друга в user_manager
             user_response = user_manager.get_response(
@@ -234,19 +259,28 @@ def main():
             transcript.append(log_entry)
             print(f"Turn {turn}/{args.turns} - user: {user_response}")
 
-            container["utterances"].append({
-                "role": "user",
-                "text": user_response,
-                "annotation": {
-                    "anchor_id": anchor_id,
-                    "directive": directive,
-                },
-                "meta": {
-                    "step": turn,
-                    "block_id": block_id,
-                    "side": user_side,
-                }
-            })
+            container.add_utterance(
+                role="user",
+                text=user_response,
+                anchor_id=anchor_id,
+                directive=directive,
+                step=turn,
+                block_id=block_id,
+                side=user_side,
+            )
+            # container["utterances"].append({
+            #     "role": "user",
+            #     "text": user_response,
+            #     "annotation": {
+            #         "anchor_id": anchor_id,
+            #         "directive": directive,
+            #     },
+            #     "meta": {
+            #         "step": turn,
+            #         "block_id": block_id,
+            #         "side": user_side,
+            #     }
+            # })
 
             previous_anchor_id = anchor_id
 
@@ -256,7 +290,8 @@ def main():
     output_file = output_dir / f"dialogue_{args.dialogue_id}.json"
 
     with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(container, f, ensure_ascii=False, indent=2)
+        # json.dump(container, f, ensure_ascii=False, indent=2)
+        json.dump(container.to_dict(), f, ensure_ascii=False, indent=2)
 
     print(f"\nDialogue saved to {output_file}")
 

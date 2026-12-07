@@ -1,8 +1,20 @@
 import csv
+import logging
+import os
 from datetime import datetime
 
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                    handlers=[
+                        logging.StreamHandler()
+                    ])
 
-CSV_PATH = "logs/directives.csv"
+# --- CSV logging setup ---
+TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
+CSV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       f"logs")
+
+CSV_PATH = os.path.join(CSV_DIR, f"directives_{TIMESTAMP}.csv")
 
 _csv_file = None
 _csv_writer = None
@@ -17,7 +29,7 @@ def _ensure_csv():
 
 
 class ConversationManager:
-    #  сам хранит историю, обрезает, решает первый ход или продолжение, собирает messages
+    # Сам хранит историю, обрезает, решает первый ход или продолжение, собирает messages
     def __init__(
         self,
         llm_user,
